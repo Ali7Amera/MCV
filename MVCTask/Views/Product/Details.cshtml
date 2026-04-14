@@ -1,0 +1,43 @@
+@model MVCTask.Models.Product
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h4 style="color:var(--accent)">@Model.Name</h4>
+                    <span class="badge" style="background:var(--card-bg)">@Model.Category</span>
+                </div>
+                <span class="fs-3" style="color:#27ae60">$@Model.Price.ToString("F2")</span>
+            </div>
+
+            <dl class="row" style="font-size:.9rem">
+                <dt class="col-4" style="color:#aaa">Description</dt>
+                <dd class="col-8">@Model.Description</dd>
+
+                <dt class="col-4" style="color:#aaa">Stock</dt>
+                <dd class="col-8">
+                    @if (Model.Stock <= 10)
+                    {
+                        <span class="badge bg-warning text-dark">⚠️ Low — @Model.Stock units</span>
+                    }
+                    else
+                    {
+                        <span>@Model.Stock units</span>
+                    }
+                </dd>
+
+                <dt class="col-4" style="color:#aaa">Created</dt>
+                <dd class="col-8">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</dd>
+            </dl>
+
+            <div class="d-flex gap-2 mt-3">
+                <a href="/Product/Edit/@Model.Id" class="btn btn-accent">✏️ Edit</a>
+                <a href="/Product" class="btn btn-outline-light">← Back</a>
+            </div>
+        </div>
+    </div>
+</div>

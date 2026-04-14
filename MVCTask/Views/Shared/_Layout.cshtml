@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ShopManager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent:  #e94560;
+            --soft:    #16213e;
+            --card-bg: #0f3460;
+            --text:    #eaeaea;
+        }
+
+        body {
+            background: var(--primary);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ─── Navbar ─── */
+        .navbar {
+            background: var(--soft);
+            border-bottom: 2px solid var(--accent);
+            box-shadow: 0 2px 20px rgba(233,69,96,.3);
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent) !important;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: var(--text) !important;
+            transition: color .2s;
+        }
+
+        .nav-link:hover { color: var(--accent) !important; }
+
+        /* ─── Notification Bell ─── */
+        .notif-bell { position: relative; cursor: pointer; }
+
+        .notif-badge {
+            position: absolute;
+            top: -6px; right: -8px;
+            background: var(--accent);
+            color: #fff;
+            font-size: .65rem;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            animation: pulse 1.5s infinite;
+        }
+
+        @@keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.2); }
+        }
+
+        /* ─── Notification Dropdown ─── */
+        .notif-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 360px;
+            background: var(--soft);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.5);
+            z-index: 9999;
+            display: none;
+            overflow: hidden;
+        }
+
+        .notif-dropdown.show { display: block; }
+
+        .notif-header {
+            padding: 14px 18px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+        }
+
+        .notif-header h6 { margin: 0; font-weight: 700; color: var(--text); }
+
+        .mark-all-btn {
+            font-size: .75rem;
+            color: var(--accent);
+            cursor: pointer;
+            border: none;
+            background: none;
+            text-decoration: underline;
+        }
+
+        .notif-list { max-height: 320px; overflow-y: auto; }
+
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(255,255,255,.05);
+            transition: background .2s;
+            cursor: pointer;
+        }
+
+        .notif-item:hover { background: rgba(255,255,255,.05); }
+
+        .notif-item.unread { background: rgba(233,69,96,.08); }
+
+        .notif-icon {
+            font-size: 1.3rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .notif-content .notif-title {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .notif-content .notif-msg {
+            font-size: .78rem;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        .notif-content .notif-time {
+            font-size: .7rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .notif-empty {
+            padding: 24px;
+            text-align: center;
+            color: #666;
+            font-size: .85rem;
+        }
+
+        /* ─── TempData Alerts ─── */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 99999;
+        }
+
+        .app-toast {
+            background: var(--soft);
+            border-left: 4px solid var(--accent);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 14px 20px;
+            min-width: 280px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4);
+            animation: slideIn .3s ease;
+        }
+
+        @@keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        /* ─── General Cards ─── */
+        .card {
+            background: var(--soft);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 12px;
+            color: var(--text);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            font-weight: 600;
+        }
+
+        .btn-accent:hover { background: #c73652; color: #fff; }
+
+        .table { color: var(--text); }
+        .table-hover tbody tr:hover { background: rgba(255,255,255,.04); }
+
+        /* ─── Form ─── */
+        .form-control, .form-select {
+            background: var(--primary);
+            border: 1px solid rgba(255,255,255,.15);
+            color: var(--text);
+            border-radius: 8px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--primary);
+            color: var(--text);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(233,69,96,.2);
+        }
+
+        .invalid-feedback { font-size: .78rem; }
+        label { color: #aaa; font-size: .85rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ══════════════════════════════ -->
+<nav class="navbar navbar-expand-lg px-4">
+    <a class="navbar-brand" href="/">⚡ ShopManager</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navCollapse">
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="/">🏠 Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Product">📦 Products</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Account/Register">📝 Register</a></li>
+        </ul>
+
+        <!-- 🔔 NOTIFICATION BELL -->
+        <div class="d-flex align-items-center gap-3">
+            <div class="notif-bell position-relative" id="notifBell">
+                <i class="fa fa-bell fs-5 text-light"></i>
+                <span class="notif-badge" id="notifCount">0</span>
+
+                <!-- Dropdown -->
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <h6>🔔 Notifications</h6>
+                        <button class="mark-all-btn" id="markAllBtn">Mark all as read</button>
+                    </div>
+                    <div class="notif-list" id="notifList">
+                        <div class="notif-empty">Loading…</div>
+                    </div>
+                </div>
+            </div>
+
+            <span class="text-muted">|</span>
+            <a href="/Account/Register" class="btn btn-accent btn-sm">Sign Up</a>
+        </div>
+    </div>
+</nav>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!-- Main Content -->
+<main class="container py-4">
+    @RenderBody()
+</main>
+
+<!-- ─── TempData Toast ─── -->
+@if (TempData["Success"] != null)
+{
+    <div class="toast-container" id="toastBox">
+        <div class="app-toast">
+            <strong>✅ Success</strong>
+            <p class="mb-0 mt-1" style="font-size:.85rem">@TempData["Success"]</p>
+        </div>
+    </div>
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+// ═══════════════════ Notification System ═══════════════════
+const bell        = document.getElementById('notifBell');
+const dropdown    = document.getElementById('notifDropdown');
+const countBadge  = document.getElementById('notifCount');
+const listEl      = document.getElementById('notifList');
+const markAllBtn  = document.getElementById('markAllBtn');
+
+function timeAgo(dateStr) {
+    const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+    if (diff < 60)    return `${diff}s ago`;
+    if (diff < 3600)  return `${Math.floor(diff/60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+    return `${Math.floor(diff/86400)}d ago`;
+}
+
+async function loadNotifications() {
+    try {
+        const res  = await fetch('/Notification/GetAll');
+        const data = await res.json();
+        const unread = data.filter(n => !n.isRead).length;
+        countBadge.textContent = unread;
+        countBadge.style.display = unread > 0 ? 'flex' : 'none';
+
+        if (data.length === 0) {
+            listEl.innerHTML = '<div class="notif-empty">No notifications</div>';
+            return;
+        }
+
+        listEl.innerHTML = data.map(n => `
+            <div class="notif-item ${n.isRead ? '' : 'unread'}" data-id="${n.id}" onclick="markRead(${n.id}, this)">
+                <div class="notif-icon">${n.icon}</div>
+                <div class="notif-content">
+                    <div class="notif-title">${n.title}</div>
+                    <div class="notif-msg">${n.message}</div>
+                    <div class="notif-time">${timeAgo(n.createdAt)}</div>
+                </div>
+            </div>`).join('');
+    } catch(e) { console.error(e); }
+}
+
+async function markRead(id, el) {
+    await fetch(`/Notification/MarkAsRead?id=${id}`, { method:'POST' });
+    el.classList.remove('unread');
+    await loadNotifications();
+}
+
+markAllBtn?.addEventListener('click', async () => {
+    await fetch('/Notification/MarkAllAsRead', { method:'POST' });
+    await loadNotifications();
+});
+
+bell.addEventListener('click', e => {
+    e.stopPropagation();
+    dropdown.classList.toggle('show');
+    if (dropdown.classList.contains('show')) loadNotifications();
+});
+
+document.addEventListener('click', e => {
+    if (!bell.contains(e.target)) dropdown.classList.remove('show');
+});
+
+// Initial badge count
+fetch('/Notification/GetUnreadCount')
+    .then(r => r.json())
+    .then(d => {
+        countBadge.textContent = d.count;
+        countBadge.style.display = d.count > 0 ? 'flex' : 'none';
+    });
+
+// ═══════════════════ Auto-hide Toast ═══════════════════
+const toast = document.getElementById('toastBox');
+if (toast) setTimeout(() => toast.style.opacity = '0', 4000);
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
